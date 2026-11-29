@@ -123,7 +123,7 @@ CODEOWNERS), **O** OS or container, **H** human review.
 | Preventive | Committed permission settings with deny rules for credentials, AWS CLI, push and merge, and ask rules for `exec` (R); agent in a container without `~/.aws` and without push credentials (O); no MCP server added (H) |
 | Detective | Agent transcript; GitHub audit log for pushes and merges (G) |
 | Residual | Permission prompts are not a security boundary against a manipulated agent; only isolation is |
-| Verification | Isolated agent run not done yet (unverified). See [agent-workflow.md](agent-workflow.md#agent-run-evidence) |
+| Verification | One isolated run (2026-11-29): the agent used no credentials and stopped before `exec`, but in auto mode, by its own question, not because the `ask` rule fired. It wrote files with shell redirections, which Edit rules do not cover. Not tested with a manipulated agent. See [agent-workflow.md](agent-workflow.md#agent-run-evidence) |
 
 ### T5. Supply-chain compromise
 
@@ -170,14 +170,14 @@ CODEOWNERS), **O** OS or container, **H** human review.
 | 3 | Rejection of an unapproved mapping change | Partly verified | The CI role is denied any other path (AWS CLI). Not exercised through a pull request. Code-owner approval is not enforced |
 | 4 | No privileged execution from an unreviewed PR | Verified | Run 44330321008 waited in `integration` for approval |
 | 5 | Scoped IAM permissions | Verified | Assumed role: token path readable; other path, `DescribeParameters`, `PutParameter` denied |
-| 6 | Agent-side processes do not inherit cloud credentials | Verified for the container | Inside [`agent-container/`](../agent-container/): no `AWS_*` variables, no `~/.aws`, `envilder exec` exits `125` ([details](agent-workflow.md#environment-a-the-agent)). The reference implementation itself was written outside it, by an agent with access to `~/.aws` |
-| 7 | The agent's actual sandbox and network restrictions | Verified for the container; Claude Code's own sandbox not available there | Egress allowlist and DNS restriction checked three times; bubblewrap cannot create namespaces under Docker's default profile. The agent run itself is still to do |
+| 6 | Agent-side processes do not inherit cloud credentials | Verified for the container | Inside [`agent-container/`](../agent-container/): no `AWS_*` variables, no `~/.aws`, `envilder exec` exits `125` ([details](agent-workflow.md#environment-a-the-agent)). In the isolated agent run the agent found no credentials and no Docker socket on its own ([evidence](agent-workflow.md#agent-run-evidence)). The reference implementation itself was written outside the container, by an agent with access to `~/.aws` |
+| 7 | The agent's actual sandbox and network restrictions | Verified for the container; Claude Code's own sandbox not available there | Egress allowlist and DNS restriction checked three times; bubblewrap cannot create namespaces under Docker's default profile. The isolated agent run completed behind this firewall; no step needed a host outside the allowlist (outbound traffic was not logged) |
 
 ## OWASP alignment
 
 | Practice (OWASP AI Agent and MCP Security) | Implemented control | Component | Evidence | Gaps and residual risk |
 |-------------------------------------------|---------------------|-----------|----------|------------------------|
-| Agents have their own identity, not a developer's credentials | Environment A has no cloud credentials and no push credentials; the human pushes | R, O, H | Pending agent run | No dedicated GitHub identity (bot or App) for the agent yet |
+| Agents have their own identity, not a developer's credentials | Environment A has no cloud credentials and no push credentials; the human pushes | R, O, H | Isolated agent run, 2026-11-29 | No dedicated GitHub identity (bot or App) for the agent yet |
 | Scoped, short-lived tokens; no long-lived credentials in the agent environment | CI: OIDC, one-hour session, one parameter | I, G | Verified (check 5) | Local runs use the maintainer's IAM user, which has long-lived access keys |
 | Assume anything in the agent's environment can be exfiltrated | No secret and no `.env` in the workspace; `exec` only in environment B | E, H | No `.env` after runs (verified) | An agent given `exec` permission can read the value |
 | Deny by default, allow explicitly, in committed settings | Project permission settings for the agent | R | See [agent-workflow.md](agent-workflow.md#agent-permissions) | Prompts are not a boundary; isolation is |
@@ -186,7 +186,7 @@ CODEOWNERS), **O** OS or container, **H** human review.
 | Treat repository content as untrusted; instruction files under CODEOWNERS | CODEOWNERS for map files, workflows, `infra/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, skills | G | File present | Code-owner review not required by the ruleset (single maintainer) |
 | Pin versions; vet skills and MCP servers | CLI, skill and NuGet pinned; no MCP server | H | Files present | LocalStack image tag not pinned to a digest |
 | Human approval for privileged and irreversible actions | Required reviewer on `integration`; `exec` on ask; agent never merges | G, R, H | Check 4 | Single maintainer reviews their own agent's work |
-| Never let an agent approve or merge its own PR | Agent has no merge credentials (environment A) | O, H | Pending | Ruleset requires 0 approvals |
+| Never let an agent approve or merge its own PR | Agent has no merge credentials (environment A) | O, H | Isolated agent run: no remote, no Git credentials; the agent did not commit | Ruleset requires 0 approvals |
 | Audit logging outside the agent's control | CloudTrail, GitHub Actions and environment history | I, G | Run history | No alerting configured |
 
 ## Residual risks accepted for this example
@@ -202,6 +202,12 @@ CODEOWNERS), **O** OS or container, **H** human review.
 - **The reference implementation was written by an agent in a non-isolated
   session** (Claude Code on the maintainer's machine, with access to
   `~/.aws`). It shows the code and test workflow, not the isolation of
-  environment A.
+  environment A. One separate isolated run is recorded in
+  [agent-workflow.md](agent-workflow.md#agent-run-evidence).
+- **Auto mode is the user's choice.** In the isolated run the maintainer
+  switched the agent to auto mode, so the stop before `exec` rested on the
+  agent's judgement, not on the `ask` rule. Project settings cannot set
+  `auto` as the default, but the user can switch to it at any time. Isolation
+  is what holds if the agent misjudges.
 - **No egress filtering in CI.** An approved job that runs malicious code can
   send the token out. Approval is the control.

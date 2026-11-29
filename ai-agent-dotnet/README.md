@@ -226,6 +226,12 @@ After the Envilder run: no `.env` file in the folder, no token-like string in
 the captured output, no LocalStack container left running.
 
 The test-first history is in the commits of this example: each red commit
-records the failing run, each green commit the passing one. The run of an AI
-agent on this task is documented separately in
-[docs/agent-workflow.md](docs/agent-workflow.md#agent-run-evidence).
+records the failing run, each green commit the passing one.
+
+An isolated run of Claude Code on the same task, in the
+[agent container](agent-container/) with no cloud credentials, is recorded
+with its transcript and diff in
+[docs/agent-workflow.md](docs/agent-workflow.md#agent-run-evidence) (2026-11-29):
+the agent wrote failing tests first, validated the contract offline and
+stopped before `envilder exec`; after review, its integration tests passed
+(4 of 4) through `envilder exec` on the maintainer's machine.
