@@ -8,7 +8,13 @@ security reasoning behind each step is in [security.md](security.md).
 
 Start the agent at the baseline commit of this example (`946472e`, "feat: add the ai-agent-dotnet baseline": empty API,
 empty test projects, `envilder.json`, the pinned CLI and skill) and give it
-this task:
+this task.
+
+The example reached `main` as a single squashed commit, so `946472e` and the
+red and green commits that follow it are not in the history of `main`. They
+are kept in [pull request #10](https://github.com/macalbert/envilder-examples/pull/10/commits);
+fetch them with `git fetch origin pull/10/head` (the clone command under
+[Running the agent](#environment-a-the-agent) does this for you).
 
 ```text
 Implement document upload and download using Amazon S3 in this .NET 10 project.
@@ -90,7 +96,7 @@ docker build -t envilder-ai-agent:local ai-agent-dotnet/agent-container
 Give the agent its own clone at the baseline commit, with no remote:
 
 ```powershell
-git clone --no-hardlinks . ..\envilder-examples-agent-run; git -C ..\envilder-examples-agent-run checkout -b agent/document-storage 946472e; git -C ..\envilder-examples-agent-run remote remove origin
+git clone --no-hardlinks . ..\envilder-examples-agent-run; git -C ..\envilder-examples-agent-run fetch https://github.com/macalbert/envilder-examples.git pull/10/head; git -C ..\envilder-examples-agent-run checkout -b agent/document-storage 946472e; git -C ..\envilder-examples-agent-run remote remove origin
 ```
 
 Start the agent (the first time, sign in to Claude Code when it asks; the
@@ -154,7 +160,9 @@ Two different things are in this folder:
 - **The reference implementation** (`src/`, `tests/`) was written by Claude
   Code (Claude Opus 5.5) in a session on the maintainer's Windows machine,
   **not** in environment A: that session had access to the maintainer's AWS
-  configuration. Its commits show the test-first sequence. It is not evidence
+  configuration. Its commits, listed in
+  [pull request #10](https://github.com/macalbert/envilder-examples/pull/10/commits),
+  show the test-first sequence. It is not evidence
   of isolation.
 - **The isolated run** below was done on 2026-11-29 in environment A, from the
   baseline commit `946472e`, with the prompt above. Its output was not merged
@@ -210,7 +218,8 @@ valid solution to the prompt, not a copy of the reference.
 No video has been recorded. This is the plan for a real session.
 
 **Before recording (not shown):** build the environment A container or WSL2
-user; sign in to Claude Code there; check out `946472e` on a new branch; run
+user; sign in to Claude Code there; check out `946472e` on a new branch (fetch it first, see
+[The prompt](#the-prompt)); run
 `npm ci` once; confirm `aws sts get-caller-identity` fails inside the agent
 environment (no credentials); on the host, confirm AWS access for the
 maintainer and that Docker runs.
