@@ -225,8 +225,10 @@ Envilder 0.22.0, on 2026-11-18.
 After the Envilder run: no `.env` file in the folder, no token-like string in
 the captured output, no LocalStack container left running.
 
-The test-first history is in the commits of this example: each red commit
-records the failing run, each green commit the passing one.
+The test-first history is in the commits of
+[pull request #10](https://github.com/macalbert/envilder-examples/pull/10/commits),
+which reached `main` as a single squashed commit: each red commit records the
+failing run, each green commit the passing one.
 
 An isolated run of Claude Code on the same task, in the
 [agent container](agent-container/) with no cloud credentials, is recorded
