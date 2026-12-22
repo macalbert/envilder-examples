@@ -7,6 +7,6 @@
     "test:integration": "envilder exec --map=envilder.json -- dotnet test tests/DocumentStorage.IntegrationTests"
   },
   "devDependencies": {
-    "envilder": "0.22.0"
+    "envilder": "0.22.1"
   }
 }

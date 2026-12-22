@@ -68,7 +68,7 @@ security control. See [Security limitations](#security-limitations).
 ```text
 ai-agent-dotnet/
   envilder.json                              the secret contract
-  package.json                               pins the Envilder CLI (0.22.0)
+  package.json                               pins the Envilder CLI (0.22.1)
   .claude/skills/envilder/                   the Envilder agent skill, pinned to v0.22.0
   src/DocumentStorage.Api/
     Program.cs                               wiring: options, AWS SDK, endpoints
@@ -103,7 +103,7 @@ How the secret reaches the emulator in the integration tests:
 |------|--------------|-----------|
 | .NET SDK | 10.0 (see [`global.json`](../global.json)) | build and tests |
 | Node.js | 22.12 or later (the repo's [`.nvmrc`](../.nvmrc) says 24) | the Envilder CLI |
-| Envilder CLI | 0.22.0, pinned in [`package.json`](./package.json) | validate and exec |
+| Envilder CLI | 0.22.1, pinned in [`package.json`](./package.json) | validate and exec |
 | Docker | any recent engine | integration tests only |
 | AWS CLI | v2 | signing in, integration tests only |
 
