@@ -12,22 +12,12 @@ Needs the [Aspire CLI](https://aspire.dev/get-started/install-cli/) 13.5+. Or ru
 
 ## What happens when you run it
 
-```mermaid
-flowchart LR
-    subgraph cloud["☁️ Your AWS account"]
-        token[("SSM<br/>LOCALSTACK_AUTH_TOKEN")]
-    end
-
-    subgraph apphost["🚀 AppHost (apphost.ts)"]
-        localstack["LocalStack<br/><i>localhost:4566</i>"]
-        lsazure["LocalStack for Azure<br/><i>localhost:4577</i>"]
-    end
-
-    token -- "Envilder.fromMapFile('../envilder.json')<br/>.withContractValidation()" --> localstack
-    token --> lsazure
-    aws["🧪 aws-ssm.test.ts"] --> localstack
-    azure["🧪 azure-key-vault.test.ts"] --> lsazure
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/token-flow-dark.svg">
+    <img src="./docs/token-flow-light.svg" width="600" alt="Flow diagram. LOCALSTACK_AUTH_TOKEN is read from SSM in your AWS account with Envilder.fromMapFile(&#x27;../envilder.json&#x27;).withContractValidation() and goes to LocalStack (localhost:4566). It also goes to LocalStack for Azure (localhost:4577). Both emulators run in the AppHost (apphost.ts). aws-ssm.test.ts calls LocalStack and azure-key-vault.test.ts calls LocalStack for Azure.">
+  </picture>
+</p>
 
 There's no TypeScript `Aspire.Hosting.Testing` yet. Instead, [`aspire.setup.ts`](./aspire.setup.ts) runs `aspire run` once for the whole test run, waits until both emulators answer, and stops it at the end.
 

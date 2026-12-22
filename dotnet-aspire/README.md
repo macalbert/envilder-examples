@@ -12,22 +12,12 @@ Or run the AppHost alone with `dotnet run --project AppHost` and watch both emul
 
 ## What happens when you run it
 
-```mermaid
-flowchart LR
-    subgraph cloud["☁️ Your AWS account"]
-        token[("SSM<br/>LOCALSTACK_AUTH_TOKEN")]
-    end
-
-    subgraph apphost["🚀 AppHost (Program.cs)"]
-        localstack["LocalStack<br/><i>emulated SSM</i>"]
-        azurels["LocalStack for Azure<br/><i>emulated Key Vault</i>"]
-    end
-
-    token -- "Env.FromMapFile(#quot;envilder.json#quot;)<br/>.WithContractValidation()" --> localstack
-    token -- "same token" --> azurels
-    aws["🧪 AwsSsmTests"] --> localstack
-    azure["🧪 AzureKeyVaultTests"] --> azurels
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/token-flow-dark.svg">
+    <img src="./docs/token-flow-light.svg" width="600" alt="Flow diagram. LOCALSTACK_AUTH_TOKEN is read from SSM in your AWS account with Env.FromMapFile(&#x27;envilder.json&#x27;).WithContractValidation() and goes to LocalStack (emulated SSM). The same token goes to LocalStack for Azure (emulated Key Vault). Both emulators run in the AppHost (Program.cs). AwsSsmTests calls LocalStack and AzureKeyVaultTests calls LocalStack for Azure.">
+  </picture>
+</p>
 
 The tests boot the real AppHost once (`AspireAppFixture`, an assembly fixture), wait until both emulators are healthy, and run against them in parallel. Each test copies the map file with a unique secret name ([`TestMapFiles.cs`](./AppHost.Tests/TestMapFiles.cs)), stores its own value, and deletes it when it ends:
 

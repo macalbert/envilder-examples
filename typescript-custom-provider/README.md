@@ -12,18 +12,12 @@ Nothing to set up: no AWS account, no emulator, no token. The tests create a thr
 
 Envilder never talks to a cloud directly. It talks to a **provider**: anything that can answer "give me these secrets" and, optionally, "do these secrets exist?". AWS SSM and Azure Key Vault are just the two providers it ships with. `withSecretProvider()` lets you hand it your own.
 
-```mermaid
-flowchart LR
-    map["📄 envilder.vault.json<br/><code>DB_PASSWORD → /envilder-examples/db-password</code>"]
-    envilder(["⚙️ Envilder<br/>validates the map file,<br/>checks every key"])
-    provider["🔌 LocalVaultProvider<br/><i>your code, ~40 lines</i>"]
-    vault[("🔐 vault.json<br/>AES-256-GCM values")]
-
-    map --> envilder
-    envilder -- "checkSecretsExist / getSecrets" --> provider
-    provider -- "decrypt with the key" --> vault
-    envilder -- "process.env" --> app["🚀 your app"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/provider-flow-dark.svg">
+    <img src="./docs/provider-flow-light.svg" width="600" alt="Flow diagram. envilder.vault.json maps DB_PASSWORD to /envilder-examples/db-password and feeds Envilder, which validates the map file and checks every key. Envilder calls checkSecretsExist / getSecrets on LocalVaultProvider (your code, ~40 lines), which decrypts the AES-256-GCM values in vault.json with the key. Envilder hands the result to your app through process.env.">
+  </picture>
+</p>
 
 The "vault" here is deliberately tiny: a JSON file whose values are encrypted with AES-256-GCM. It is a **teaching prop, not a secret store**: the key lives in memory, there is no rotation and no access control. Swap it for HashiCorp Vault, 1Password, a database, or an in-memory fake in your tests: the Envilder side does not change.
 

@@ -44,18 +44,12 @@ Every Testcontainers and Aspire example tells the same two stories (the `*-custo
 
 LocalStack refuses to start its Pro features without an auth token. Envilder fetches it from your **real** AWS account and passes it straight into the container:
 
-```mermaid
-flowchart LR
-    map["📄 envilder.json<br/><code>LOCALSTACK_AUTH_TOKEN → /envilder/…/authToken</code>"]
-    ssm[("☁️ AWS SSM<br/>(real)")]
-    envilder(["⚙️ Envilder"])
-    localstack["🐳 LocalStack"]
-
-    map -- "which secret?" --> envilder
-    ssm -- "the token" --> envilder
-    envilder -- "env var, in memory" --> localstack
-    localstack -. "is_license_activated: true ✅" .-> test["🧪 test"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/token-to-container-dark.svg">
+    <img src="./docs/token-to-container-light.svg" width="600" alt="Flow diagram. envilder.json, which maps LOCALSTACK_AUTH_TOKEN to /envilder/…/authToken, tells Envilder which secret to get. The real AWS SSM gives Envilder the token. Envilder passes it to LocalStack as an environment variable, in memory. LocalStack answers the test with is_license_activated: true.">
+  </picture>
+</p>
 
 Test: `Should_ActivateLicense_When_…StartsLocalStackWithTokenResolvedByEnvilder`. It passes only if Envilder found the real token and LocalStack accepted it.
 
@@ -63,23 +57,12 @@ Test: `Should_ActivateLicense_When_…StartsLocalStackWithTokenResolvedByEnvilde
 
 The same test, once per cloud. It copies the map file with a secret name no other test uses, stores a random value there, asks Envilder to resolve it, and checks that the value matches:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant T as 🧪 Test
-    participant S as 🐳 Emulated store<br/>LocalStack for AWS · LocalStack for Azure
-    participant E as ⚙️ Envilder
-
-    Note over T: Arrange
-    T->>S: put a random value at a unique path, built from envilder.test.*.json
-    Note over T,E: Act
-    T->>E: resolve envilder.test.*.json
-    E->>S: get the secret
-    S-->>E: random value
-    E-->>T: { DEMO_SECRET: random value }
-    Note over T: Assert
-    T->>T: DEMO_SECRET == random value ✅
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/test-round-trip-dark.svg">
+    <img src="./docs/test-round-trip-light.svg" width="600" alt="Sequence diagram. Arrange: 1. the test puts a random value in the emulated store (LocalStack for AWS or LocalStack for Azure) at a unique path, built from envilder.test.*.json. Act: 2. the test asks Envilder to resolve envilder.test.*.json, 3. Envilder gets the secret from the store, 4. the store returns the random value, 5. Envilder returns DEMO_SECRET with the random value. Assert: 6. the test checks that DEMO_SECRET equals the random value.">
+  </picture>
+</p>
 
 Tests: `Should_ResolveSecretFromSsm_When_MapFilePointsToIt` and `Should_ResolveSecretFromKeyVault_When_MapFilePointsToIt`. A fresh random value on every run means a pass can only come from what Envilder just read.
 

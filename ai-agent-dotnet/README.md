@@ -90,15 +90,12 @@ came from Envilder, a container, a profile or an instance role.
 
 How the secret reaches the emulator in the integration tests:
 
-```mermaid
-flowchart LR
-    map["envilder.json<br/>names and paths"] --> cli(["envilder exec"])
-    ssm[("AWS SSM<br/>Parameter Store")] -- "value, with the caller's IAM identity" --> cli
-    cli -- "environment of the child process" --> test["dotnet test"]
-    test -- "LOCALSTACK_AUTH_TOKEN" --> tc["Testcontainers"]
-    tc -- "container environment" --> ls["LocalStack"]
-    test -- "S3 calls, test/test credentials,<br/>loopback endpoint only" --> ls
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/token-flow-dark.svg">
+    <img src="./docs/token-flow-light.svg" width="600" alt="Flow diagram. envilder exec takes names and paths from envilder.json and the value from AWS SSM Parameter Store, with the caller&#x27;s IAM identity. It passes the value to dotnet test in the environment of the child process. dotnet test gives LOCALSTACK_AUTH_TOKEN to Testcontainers, which sets it in the LocalStack container environment. dotnet test also makes S3 calls to LocalStack with test/test credentials, on the loopback endpoint only.">
+  </picture>
+</p>
 
 ## Prerequisites
 
