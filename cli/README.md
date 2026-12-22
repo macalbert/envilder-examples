@@ -38,6 +38,15 @@ Steps 2 and 3 are independent: do the one you need. Each has its own map file ne
 
 Envilder's own docs: [requirements and installation](https://github.com/macalbert/envilder/blob/main/docs/requirements-installation.md), [push](https://github.com/macalbert/envilder/blob/main/docs/push-command.md), [validate](https://github.com/macalbert/envilder/blob/main/docs/validate-command.md), [pull](https://github.com/macalbert/envilder/blob/main/docs/pull-command.md), [exec](https://github.com/macalbert/envilder/blob/main/docs/exec-command.md).
 
+## What to know about `exec`
+
+From the [exec docs](https://github.com/macalbert/envilder/blob/main/docs/exec-command.md):
+
+- **Fail-closed.** If any secret is missing, empty or unreadable, the command is not started and Envilder exits with `125`. Pull mode only warns.
+- **Exit codes follow your command** (`n`, or `128 + n` for a signal), so Envilder's own failures (`125`) stay distinguishable.
+- **Envilder options go first**; the command starts at the first non-option, so `--` is only needed when the command itself starts with a dash. No shell is involved: use `envilder exec sh -c '...'` if you need one.
+- **Not a sandbox.** The command and everything it starts can read the secrets.
+
 ## In CI
 
 Run `validate` before the step that needs the secrets, so a missing or misnamed secret fails the job with its name instead of halfway through a deploy:
