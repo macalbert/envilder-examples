@@ -6,7 +6,7 @@
 npm install && npm test
 ```
 
-> **Before you run:** [`envilder.json`](../envilder.json) maps `LOCALSTACK_AUTH_TOKEN` to the SSM key `/envilder/development/localstack/authToken`, so that key must hold your LocalStack token in your AWS account, and you need the [AWS CLI](https://aws.amazon.com/cli/) installed and logged in (`aws configure` or `aws sso login`). See [Store your LocalStack token](../README.md#store-your-localstack-token-once).
+> **Before you run:** [`envilder.json`](../envilder.json) maps `LOCALSTACK_AUTH_TOKEN` to the SSM key `/envilder/development/localstack/authToken`, so that key must hold your LocalStack token in your AWS account, and you need the [AWS CLI](https://aws.amazon.com/cli/) installed and logged in (`aws configure` or `aws sso login`). See [Store your LocalStack token](../docs/setup.md#store-your-localstack-token-once).
 
 ## What happens when you run it
 
@@ -17,7 +17,7 @@ npm install && npm test
   </picture>
 </p>
 
-Three tests, two stories (see the [root README](../README.md#what-the-tests-prove)):
+Three tests, two stories (see the [what the tests prove](../docs/how-it-works.md#what-the-tests-prove)):
 
 | Test | Proves |
 |------|--------|

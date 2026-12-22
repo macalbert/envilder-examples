@@ -111,7 +111,7 @@ For the integration tests you also need an AWS identity that can read
 `/envilder/development/localstack/authToken` (`ssm:GetParameter`), and that
 parameter must hold a valid LocalStack auth token: LocalStack quits at startup
 without one, even for S3 (see [troubleshooting](docs/troubleshooting.md#localstack-quits-with-license-activation-failed)).
-[Store your LocalStack token](../README.md#store-your-localstack-token-once)
+[Store your LocalStack token](../docs/setup.md#store-your-localstack-token-once)
 explains how to create it.
 
 ## Run without secrets
