@@ -132,7 +132,7 @@ CODEOWNERS), **O** OS or container, **H** human review.
 | Entry point | NuGet and npm packages, the LocalStack image, the Envilder CLI, the agent skill, MCP servers |
 | Trust boundary | Code that runs in the agent's environment or in the privileged test process |
 | Impact | Malicious code runs with the agent's permissions or with the secret |
-| Preventive | NuGet versions pinned centrally, Envilder CLI pinned to `0.22.0` with a lockfile (`npx --no` never downloads), skill pinned to tag `v0.22.0` with its tree SHA recorded in its frontmatter, no MCP server (H, G) |
+| Preventive | NuGet versions pinned centrally, Envilder CLI pinned to `0.22.1` with a lockfile (`npx --no` never downloads), skill pinned to tag `v0.22.0` with its tree SHA recorded in its frontmatter, no MCP server (H, G) |
 | Detective | Dependency diffs in review (H); NuGet audit warnings at build (`NU1903`/`NU1904`) |
 | Residual | `localstack/localstack:stable` is a moving tag. The solution build reports known high and critical vulnerabilities in Aspire packages of another example in this repository |
 | Verification | Pins present in the files listed above (verified). Image digest pinning not done |
