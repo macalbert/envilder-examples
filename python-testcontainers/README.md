@@ -10,22 +10,12 @@ uv run pytest
 
 ## What happens when you run it
 
-```mermaid
-flowchart LR
-    subgraph cloud["☁️ Your AWS account"]
-        token[("SSM<br/>LOCALSTACK_AUTH_TOKEN")]
-    end
-
-    subgraph docker["🐳 Docker, started by Testcontainers"]
-        localstack["LocalStack<br/><i>emulated SSM</i>"]
-        azurelocal["LocalStack for Azure<br/><i>emulated Key Vault</i>"]
-    end
-
-    token -- "Envilder.resolve_file('envilder.json')" --> localstack
-    token -- "same token" --> azurelocal
-    aws["🧪 test_aws_ssm.py"] --> localstack
-    azure["🧪 test_azure_key_vault.py"] --> azurelocal
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/token-flow-dark.svg">
+    <img src="./docs/token-flow-light.svg" width="600" alt="Flow diagram. LOCALSTACK_AUTH_TOKEN is read from SSM in your AWS account with Envilder.resolve_file(&#x27;envilder.json&#x27;) and goes to LocalStack (emulated SSM). The same token goes to LocalStack for Azure (emulated Key Vault). Both emulators run in Docker, started by Testcontainers. test_aws_ssm.py calls LocalStack and test_azure_key_vault.py calls LocalStack for Azure.">
+  </picture>
+</p>
 
 Three tests, two stories (see the [root README](../README.md#what-the-tests-prove)):
 
